@@ -1,3 +1,9 @@
+# NOTE: The free Render plan uses an ephemeral filesystem — the SQLite
+# database is wiped on every restart/redeploy. `npm run seed` re-creates the
+# sample questions on each boot so the demo always works, but user-created
+# questions and quiz history will NOT persist across restarts.
+# For durable data, attach a Render persistent disk (paid) and point
+# DB_PATH at its mount path, or migrate to a managed database.
 services:
   - type: web
     name: mcq-quiz-api
@@ -10,3 +16,9 @@ services:
         value: production
       - key: DB_PATH
         value: ./data/quiz.db
+    # To persist data on a paid plan, uncomment the disk below and set
+    # DB_PATH to /var/data/quiz.db
+    # disk:
+    #   name: quiz-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

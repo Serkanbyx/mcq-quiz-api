@@ -90,16 +90,19 @@ Make sure you have the following installed:
 
 ```bash
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/REPOSITORY_NAME.git
+git clone https://github.com/YOUR_USERNAME/mcq-quiz-api.git
 
 # Navigate to project directory
-cd REPOSITORY_NAME
+cd mcq-quiz-api
 
-# Install dependencies (if applicable)
-# npm install / pip install -r requirements.txt / etc.
+# Install dependencies
+npm install
 
-# Start development server (if applicable)
-# npm start / python app.py / etc.
+# Seed the database
+npm run seed
+
+# Start development server
+npm run dev
 ```
 
 ## Style Guidelines

@@ -2,6 +2,7 @@ const { Router } = require("express");
 const { getConnection } = require("../database/connection");
 const { AppError } = require("../middleware/errorHandler");
 const { validateCreateQuestion, validateUpdateQuestion } = require("../middleware/validate");
+const { parsePagination } = require("../utils/pagination");
 
 const router = Router();
 
@@ -115,9 +116,9 @@ const router = Router();
  */
 router.get("/", (req, res) => {
   const db = getConnection();
-  const { category, difficulty, page = 1, limit = 20 } = req.query;
+  const { category, difficulty } = req.query;
+  const { page, limit, offset } = parsePagination(req.query);
 
-  const offset = (Number(page) - 1) * Number(limit);
   const conditions = [];
   const params = [];
 
@@ -143,7 +144,7 @@ router.get("/", (req, res) => {
        ORDER BY q.id
        LIMIT ? OFFSET ?`
     )
-    .all(...params, Number(limit), offset);
+    .all(...params, limit, offset);
 
   const getOptions = db.prepare(
     "SELECT id, option_text, is_correct FROM options WHERE question_id = ?"
@@ -166,10 +167,10 @@ router.get("/", (req, res) => {
     success: true,
     data: result,
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
+      page,
+      limit,
       total,
-      totalPages: Math.ceil(total / Number(limit)),
+      totalPages: Math.ceil(total / limit),
     },
   });
 });
@@ -216,13 +217,13 @@ router.get("/", (req, res) => {
  */
 router.get("/search", (req, res, next) => {
   const db = getConnection();
-  const { q, category, difficulty, page = 1, limit = 20 } = req.query;
+  const { q, category, difficulty } = req.query;
 
   if (!q || q.trim().length === 0) {
     return next(new AppError("Search query (q) is required", 400));
   }
 
-  const offset = (Number(page) - 1) * Number(limit);
+  const { page, limit, offset } = parsePagination(req.query);
   const conditions = ["q.question_text LIKE ?"];
   const params = [`%${q.trim()}%`];
 
@@ -248,7 +249,7 @@ router.get("/search", (req, res, next) => {
        ORDER BY q.id
        LIMIT ? OFFSET ?`
     )
-    .all(...params, Number(limit), offset);
+    .all(...params, limit, offset);
 
   const getOptions = db.prepare(
     "SELECT id, option_text, is_correct FROM options WHERE question_id = ?"
@@ -271,10 +272,10 @@ router.get("/search", (req, res, next) => {
     success: true,
     data: result,
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
+      page,
+      limit,
       total,
-      totalPages: Math.ceil(total / Number(limit)),
+      totalPages: Math.ceil(total / limit),
     },
   });
 });

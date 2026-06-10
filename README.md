@@ -23,6 +23,10 @@ A RESTful API for multiple-choice quiz games with random question selection, cat
 
 > Note: The free Render instance may take ~30 seconds to wake up on the first request.
 
+> Want to understand how the project was built end to end? See the [Step-by-Step Build Guide](docs/build-guide.md).
+>
+> Data persistence: The free Render plan uses an ephemeral filesystem, so the SQLite database is reset on every restart/redeploy. Sample questions are re-seeded automatically on boot, but user-created questions and quiz history do not persist. Attach a Render persistent disk (paid) or use a managed database for durable storage.
+
 ## Technologies
 
 - **Node.js** — JavaScript runtime environment
@@ -41,8 +45,8 @@ A RESTful API for multiple-choice quiz games with random question selection, cat
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Serkanbyx/s3.9_MCQ-Quiz-API.git
-cd s3.9_MCQ-Quiz-API
+git clone https://github.com/Serkanbyx/mcq-quiz-api.git
+cd mcq-quiz-api
 ```
 
 2. Install dependencies:
@@ -77,6 +81,18 @@ npm start
 
 The server starts at `http://localhost:3000`.
 Swagger docs are available at `http://localhost:3000/api-docs`.
+
+### Running Tests
+
+The project ships with an automated test suite built on the Node.js built-in test runner (no extra dependencies). Run it with:
+
+```bash
+npm test
+```
+
+Tests run against an isolated temporary database and cover the question, quiz, statistics, validation, and error-handling flows.
+
+> Requires Node.js 18+ (uses the native `node --test` runner and global `fetch`).
 
 ## Usage
 
@@ -124,24 +140,36 @@ The final score endpoint returns a detailed breakdown of every question, the sel
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/questions` | List all questions (supports `category`, `difficulty`, `page`, `limit`) |
+| GET | `/api/questions/search` | Search questions by text (`q` is required; supports `category`, `difficulty`, `page`, `limit`) |
 | GET | `/api/questions/:id` | Get a single question by ID |
 | POST | `/api/questions` | Create a new question with options |
+| PUT | `/api/questions/:id` | Update a question (and optionally its options) |
 | DELETE | `/api/questions/:id` | Delete a question |
+
+> Pagination is bounded: `page` defaults to `1`, `limit` defaults to `20` and is capped at `100`. Invalid values fall back to the defaults.
 
 ### Quizzes
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/quizzes` | Start a new quiz session |
+| POST | `/api/quizzes` | Start a new quiz session (supports `totalQuestions`, `category`, `difficulty`, `timeLimit`) |
 | GET | `/api/quizzes/:quizId` | Get quiz status and current question |
 | POST | `/api/quizzes/:quizId/answer` | Submit an answer for the current question |
 | GET | `/api/quizzes/:quizId/score` | Get final score and detailed results |
+
+### Statistics
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/statistics` | Global statistics (question counts, quiz performance, category/difficulty breakdowns) |
+| GET | `/api/leaderboard` | Ranked completed quizzes (supports `category`, `difficulty`, `limit`) |
 
 ### General
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api` | API info and available routes |
+| GET | `/api/health` | Health check |
 | GET | `/api-docs` | Swagger UI interactive documentation |
 
 ## Customization
@@ -190,24 +218,27 @@ When starting a quiz, specify the number of questions:
 
 - ✅ RESTful API with Express.js
 - ✅ SQLite database with schema migrations
-- ✅ Full CRUD for questions
+- ✅ Full CRUD for questions (including `PUT` update)
+- ✅ Question text search endpoint
 - ✅ Quiz session management with UUID
 - ✅ Random question selection (Fisher-Yates)
 - ✅ Option shuffling per question
 - ✅ Category and difficulty filtering
-- ✅ Pagination for question listing
-- ✅ Input validation middleware
+- ✅ Bounded pagination for question listing
+- ✅ Timed quizzes with countdown and auto-completion
+- ✅ Global statistics and leaderboard
+- ✅ Input validation & sanitization middleware
+- ✅ Security middleware (Helmet, CORS, rate limiting)
 - ✅ Centralized error handling
 - ✅ Swagger API documentation
 - ✅ Database seeding with sample questions
+- ✅ Automated test suite (Node.js built-in test runner)
 - ✅ Render.com deployment ready
 
 ### Future Features
 
-- 🔮 [ ] Timed quizzes with countdown
-- 🔮 [ ] Leaderboard and user tracking
-- 🔮 [ ] Question update (PUT) endpoint
-- 🔮 [ ] Quiz history and statistics
+- 🔮 [ ] User accounts and authentication
+- 🔮 [ ] Per-user quiz history
 - 🔮 [ ] Bulk question import (CSV/JSON)
 
 ## Contributing
@@ -241,6 +272,7 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 **Serkanby**
 
+- Issues: [Report a bug or request a feature](https://github.com/Serkanbyx/mcq-quiz-api/issues)
 - Website: [serkanbayraktar.com](https://serkanbayraktar.com/)
 - GitHub: [@Serkanbyx](https://github.com/Serkanbyx)
 - Email: [serkanbyx1@gmail.com](mailto:serkanbyx1@gmail.com)

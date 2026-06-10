@@ -1,10 +1,16 @@
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\u0000-\u001F\u007F]/g;
+
 /**
- * Recursive input sanitizer to prevent XSS attacks.
- * Strips HTML angle brackets and trims whitespace from all string values.
+ * Recursive input sanitizer.
+ * Trims whitespace and strips invisible control characters from string values.
+ * Angle brackets and other printable characters are preserved so legitimate
+ * content (e.g. "Is 5 > 3?") is not corrupted; output encoding for XSS is the
+ * responsibility of the consuming client, as this API only returns JSON.
  */
 const sanitizeValue = (value) => {
   if (typeof value === "string") {
-    return value.replace(/[<>]/g, "").trim();
+    return value.replace(CONTROL_CHARS, "").trim();
   }
 
   if (Array.isArray(value)) {

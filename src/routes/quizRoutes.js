@@ -410,6 +410,7 @@ router.get("/:quizId/score", (req, res, next) => {
     results: answers.map((a) => ({
       questionNumber: a.question_order + 1,
       questionText: a.question_text,
+      answered: a.selected_option_id !== null,
       isCorrect: Boolean(a.is_correct),
       selectedAnswer: a.selected_option_text,
       correctAnswer: a.correct_option_text,
